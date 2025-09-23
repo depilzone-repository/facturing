@@ -1,0 +1,27 @@
+version: "3"
+services:
+
+    fact:
+        build: .
+        depends_on:
+            - db
+        restart: "unless-stopped"
+        env_file:
+            - "./.env"
+        volumes:
+            - ./src:/app      
+            - /app/node_modules
+        ports:
+            - "8085:3000"
+        command: npm run start
+    
+    db:
+        image: 'mysql:5.7'
+        restart: "unless-stopped"
+        env_file:
+            - "./database/.env"
+        ports:
+            - "3306:3306"
+        volumes:
+            - "./database/mysql/init:/docker-entrypoint-initdb.d"
+            - "./database/mysql/data:/var/lib/mysql/"
