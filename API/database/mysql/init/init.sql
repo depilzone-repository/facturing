@@ -30,7 +30,7 @@ CREATE TABLE `clientes` (
   `numero_documento` varchar(20) NOT NULL,
   `nombre_razon_social` varchar(255) NOT NULL,
   `representante` varchar(255) NOT NULL,
-  `direccion` varchar(255) NOT NULL,
+  `direxcion` varchar(255) NOT NULL,
   `ubigeo_id` int(11) NOT NULL,
   `distrito` varchar(255) NOT NULL,
   `provincia` varchar(255) NOT NULL,
@@ -44,12 +44,6 @@ CREATE TABLE `clientes` (
 --
 -- Dumping data for table `clientes`
 --
-
-LOCK TABLES `clientes` WRITE;
-/*!40000 ALTER TABLE `clientes` DISABLE KEYS */;
-INSERT INTO `clientes` VALUES (2,1,'10763638','Luis Karr Pérez','','',1281,'Lima','Lima','Lima',1740962108000,1740962108000),(3,1,'73050098','Mirina Gonzalez Rodriguez','','urb alvarez tomas e11 - arequipa',335,'Arequipa','Arequipa','Arequipa',1740962108000,1740962108000),(4,6,'10443261317','Molina Segura Luis Alfredo','','',1281,'Lima','Lima','Lima',1740962108000,1740962108000),(5,6,'20608759647','Inmobiliaria Tall Tower SA','','',1281,'Lima','Lima','Lima',1740962108000,1740962108000),(6,1,'41926506','Claudia Aida Pizarro Tafur','','',1281,'Lima','Lima','Lima',1740962108000,1740962108000),(7,1,'407732061','Donayre Quintana Juan Pablo','','',1281,'Lima','Lima','Lima',1740962108000,1740962108000);
-/*!40000 ALTER TABLE `clientes` ENABLE KEYS */;
-UNLOCK TABLES;
 
 --
 -- Table structure for table `empaquetamiento`
@@ -67,31 +61,6 @@ CREATE TABLE `empaquetamiento` (
 
 --
 -- Dumping data for table `empaquetamiento`
---
-
-LOCK TABLES `empaquetamiento` WRITE;
-/*!40000 ALTER TABLE `empaquetamiento` DISABLE KEYS */;
-INSERT INTO `empaquetamiento` VALUES (1,'pieza'),(2,'paquete'),(3,'granel');
-/*!40000 ALTER TABLE `empaquetamiento` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `envases`
---
-
-DROP TABLE IF EXISTS `envases`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `envases` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `envase` varchar(255) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `envase` (`envase`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=35 DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `envases`
 --
 
 LOCK TABLES `envases` WRITE;
@@ -118,7 +87,6 @@ CREATE TABLE `productos` (
   `descripcion` text NOT NULL,
   `peso` float NOT NULL,
   `empaquetamiento_id` int(50) NOT NULL DEFAULT '1',
-  `presentacion_envase_id` int(11) NOT NULL,
   `presentacion_cantidad` varchar(50) NOT NULL,
   `unidad_de_venta` float NOT NULL DEFAULT '1',
   `unidad_tipo_id` int(11) NOT NULL,
@@ -130,15 +98,11 @@ CREATE TABLE `productos` (
   `stock` float NOT NULL,
   `descuento` float NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `fk_productos_main_sunat_tipoafectacionigv_1` (`tipo_afectacion_igv_id`),
-  KEY `fk_productos_empresa_envases_1` (`presentacion_envase_id`),
   KEY `fk_productos_main_empaquetamiento_1` (`empaquetamiento_id`),
   KEY `fk_productos_main_unidadtipo_1` (`unidad_tipo_id`),
   CONSTRAINT `fk_productos_empresa_envases_1` FOREIGN KEY (`presentacion_envase_id`) REFERENCES `envases` (`id`),
   CONSTRAINT `fk_productos_main_empaquetamiento_1` FOREIGN KEY (`empaquetamiento_id`) REFERENCES `empaquetamiento` (`id`),
-  CONSTRAINT `fk_productos_main_sunat_tipoafectacionigv_1` FOREIGN KEY (`tipo_afectacion_igv_id`) REFERENCES `sunat_tipoafectacionigv` (`id`),
-  CONSTRAINT `fk_productos_main_unidadtipo_1` FOREIGN KEY (`unidad_tipo_id`) REFERENCES `unidadtipo` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=51 DEFAULT CHARSET=latin1;
+
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -284,9 +248,6 @@ CREATE TABLE `ventas` (
   `monto_de_credito` float NOT NULL,
   `cuotas` json NOT NULL,
   `cliente_id` int(11) NOT NULL,
-  `bu_cliente_tipo_documento` varchar(255) NOT NULL,
-  `bu_cliente_numero_documento` varchar(255) NOT NULL,
-  `bu_cliente_nombre_razon_social` varchar(255) NOT NULL,
   `bu_cliente_direccion` varchar(255) NOT NULL,
   `tipo_moneda` varchar(255) NOT NULL,
   `moneda` varchar(255) NOT NULL,
@@ -311,13 +272,7 @@ CREATE TABLE `ventas` (
   `ref_doc_cod_tipo_documento` varchar(20) NOT NULL,
   `ref_doc_tipo_documento` varchar(255) NOT NULL,
   `ref_doc_serie` varchar(45) NOT NULL,
-  `ref_doc_correlativo` int(11) NOT NULL,
-  `ref_doc_cod_motivo` int(11) NOT NULL,
-  `ref_doc_motivo` varchar(45) NOT NULL,
   `accion_anulacion` tinyint(4) NOT NULL,
-  `status_anulacion` tinyint(4) NOT NULL,
-  `tipo_envio` tinyint(4) NOT NULL COMMENT '0: diferido, 1: inmediato',
-  `status_envio` tinyint(4) NOT NULL COMMENT '0: por enviar, 1: enviado',
   `codigo` varchar(255) NOT NULL,
   `mensaje` text NOT NULL,
   `fecha_declaracion` date NOT NULL DEFAULT '1970-01-01',
@@ -351,8 +306,6 @@ CREATE TABLE `ventas_detalles` (
   `valor_unitario` float NOT NULL,
   `precio_lista` float NOT NULL,
   `valor_total` float NOT NULL,
-  `factor_dcto_item_afecta_bi` float NOT NULL,
-  `dcto_item_afecta_bi` float NOT NULL,
   `dcto_item_no_afecta_bi` float NOT NULL,
   `tipo_precio` varchar(255) NOT NULL DEFAULT '01',
   `igv` float NOT NULL,
@@ -387,8 +340,6 @@ CREATE TABLE `resumenes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `serie` varchar(255) NOT NULL,
   `correlativo` int(11) NOT NULL,
-  `fecha_emision` date NOT NULL,
-  `hora_emision` time NOT NULL,
   `comprobantes` mediumtext NOT NULL,
   `ticket` varchar(255) NOT NULL,
   `status_envio` tinyint(4) NOT NULL,
@@ -422,8 +373,6 @@ CREATE TABLE `ruc` (
   `codigo_de_zona` varchar(255) NOT NULL,
   `tipo_de_zona` varchar(255) NOT NULL,
   `numero` varchar(255) NOT NULL,
-  `interior` varchar(255) NOT NULL,
-  `lote` varchar(255) NOT NULL,
   `departamento` varchar(255) NOT NULL,
   `manzana` varchar(255) NOT NULL,
   `kilometro` varchar(255) NOT NULL,
